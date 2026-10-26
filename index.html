@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trắc nghiệm Sinh học - 40 câu</title>
+<style>
+:root{--blue:#1261a0;--light:#eef7ff;--border:#cfe4f7;--text:#17324d;--green:#16834a;--red:#c73535}
+*{box-sizing:border-box}body{margin:0;background:#f4f9fd;color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(110deg,#104f87,#1678bd);color:white;padding:16px 22px;display:flex;gap:16px;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #153c5c30}
+.brand{font-size:clamp(16px,2.4vw,23px);font-weight:800}.meta{display:flex;align-items:center;gap:14px;font-size:14px}
+button{border:0;border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer}.submit{background:#fff;color:#145b96}.submit:hover{background:#e9f5ff}
+main{max-width:1500px;margin:22px auto;padding:0 18px}.intro{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.progress-wrap{height:8px;background:#dceaf6;border-radius:20px;overflow:hidden;min-width:150px;flex:1;max-width:360px}.progress{height:100%;width:0;background:#24945b;transition:width .2s}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.card{background:white;border:1px solid var(--border);border-radius:12px;padding:15px;box-shadow:0 2px 5px #16466b08;break-inside:avoid}
+.qhead{font-size:12px;color:#577a9b;margin-bottom:5px}.qhead strong{font-size:15px;color:#154f82;margin-right:8px}.question{font-weight:700;margin:0 0 10px}
+.option{display:flex;gap:8px;align-items:flex-start;padding:5px 6px;border-radius:7px;cursor:pointer;font-size:14px}.option:hover{background:#f0f7ff}.option input{accent-color:#126db0;margin-top:3px;flex-shrink:0}
+.card.correct{border-color:#6bc28e;background:#f4fff7}.card.incorrect{border-color:#e49a9a;background:#fff7f7}.feedback{font-size:13px;font-weight:700;margin-top:9px}
+#result{display:none;background:white;border:1px solid var(--border);border-radius:14px;padding:20px;margin:0 0 18px}.score{font-size:28px;font-weight:800;color:var(--blue)}.actions{display:flex;gap:8px;flex-wrap:wrap}.secondary{background:#e6f2fc;color:#145b96}
+footer{text-align:center;color:#66809a;padding:28px 10px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){header{position:static;align-items:flex-start;flex-direction:column}.meta{width:100%;justify-content:space-between}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}main{padding:0 10px}.card{padding:12px}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.meta{flex-wrap:wrap}.submit{margin-left:auto}}
+@media print{header{position:static}.submit,.actions,.intro .progress-wrap{display:none!important}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}body{background:white}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Ôn Sinh hihi</div>
+  <div class="meta"><span>⏱ Thời gian còn lại: <strong id="timer">60:00</strong></span><button class="submit" id="submitTop">Nộp bài</button></div>
+</header>
+<main>
+  <div class="intro">
+    <div><strong>40 câu hỏi</strong> · Mỗi câu 0,25 điểm · Tổng 10 điểm<br><small>Chọn một đáp án cho mỗi câu rồi nộp bài để xem kết quả.</small></div>
+    <div class="progress-wrap" aria-label="Tiến độ làm bài"><div class="progress" id="progress"></div></div>
+    <div id="answered">Đã trả lời: 0/40</div>
+  </div>
+  <section id="result" aria-live="polite"></section>
+  <form id="quiz"><div class="grid" id="questions"></div></form>
+  <div class="actions" style="margin-top:18px"><button class="submit" id="submitBottom" type="button">Nộp bài và xem điểm</button><button class="secondary" id="reset" type="button">Làm lại từ đầu</button></div>
+</main>
+<footer>Website ôn tập Sinh học · Chúc bạn học tốt! 🌱</footer>
+<script>
+const qs = [
+["Đường đơn có tên khoa học là",["Polysaccharide.","Disaccharide.","Monosaccharide.","Glycosidic."],2,"Đường đơn là monosaccharide; đường đôi và đường đa gồm nhiều đơn vị đường."],
+["Carbohydrate được cấu tạo bởi các nguyên tố",["C, H, N, P.","C, H, O.","C, H, O, N.","C, H, O, P."],1,"Carbohydrate chủ yếu chứa carbon, hydrogen và oxygen."],
+["Dựa vào số lượng đơn phân, loại carbohydrate nào khác nhóm với các loại còn lại?",["Maltose.","Lactose.","Saccharose.","Cellulose."],3,"Cellulose là polysaccharide; maltose, lactose và saccharose là disaccharide."],
+["Hầu hết phân tử RNA có cấu trúc",["Mạch đơn, dạng vòng.","Mạch kép, dạng vòng.","Mạch kép, dạng thẳng hoặc xoắn kép.","Mạch đơn, dạng thẳng hoặc có thể gấp cuộn."],3,"RNA thường là mạch đơn, có thể gấp cuộn tạo cấu trúc không gian."],
+["Những nhân tố nào ảnh hưởng mạnh đến cấu trúc không gian của protein?",["Độ ẩm.","Ánh sáng.","Nhiệt độ, pH.","Gió."],2,"Nhiệt độ và pH có thể làm thay đổi cấu trúc không gian của protein."],
+["Các amino acid mà cơ thể tự tổng hợp được gọi là",["Amino acid không thay thế.","Amino acid phân cực.","Amino acid thay thế.","Amino acid hòa tan."],2,"Amino acid thay thế là loại cơ thể có thể tự tổng hợp."],
+["Biến tính protein là hiện tượng protein mất chức năng do",["Khối lượng protein thay đổi.","Cấu trúc không gian của protein bị phá vỡ.","Trình tự amino acid bị thay đổi.","Liên kết peptide bị phá vỡ hoàn toàn."],1,"Biến tính thường làm biến đổi cấu trúc không gian, không nhất thiết phá vỡ chuỗi peptide."],
+["Loại đường nào có nhiều trong sữa động vật?",["Glucose.","Lactose.","Saccharose.","Fructose."],1,"Lactose còn gọi là đường sữa."],
+["Phân tử DNA được cấu tạo từ bao nhiêu chuỗi polynucleotide?",["3 chuỗi.","1 chuỗi.","2 chuỗi.","4 chuỗi."],2,"DNA điển hình gồm hai mạch polynucleotide bổ sung nhau."],
+["Ba loại RNA chính là",["tRNA, snRNA, snoRNA.","mRNA, snoRNA, siRNA.","snoRNA, siRNA, snRNA.","mRNA, tRNA, rRNA."],3,"Ba loại RNA chính trong kiến thức phổ thông là mRNA, tRNA và rRNA."],
+["Khi ăn quá nhiều đạm, chúng ta có nguy cơ cao mắc bệnh",["Xơ vữa động mạch.","Béo phì.","Tiểu đường.","Gout."],3,"Chế độ ăn quá nhiều purine từ một số thực phẩm giàu đạm có thể làm tăng nguy cơ gout."],
+["Khi nấu canh cua, thịt cua đóng thành mảng nổi lên. Giải thích đúng là",["Protein cua bị biến tính và đông tụ khi đun nóng.","Chất hữu cơ biến thành chất vô cơ.","Các chất vô cơ kết hợp với nhau.","Tinh bột biến thành glucose."],0,"Nhiệt làm protein biến tính và đông tụ thành mảng."],
+["Khi hai đơn phân đường đơn liên kết với nhau, thường giải phóng",["2 phân tử CO₂.","1 phân tử CO₂.","1 phân tử H₂O.","2 phân tử H₂O."],2,"Liên kết glycosidic hình thành qua phản ứng ngưng tụ, giải phóng một phân tử nước."],
+["Nucleotide của DNA không chứa",["Đường deoxyribose.","Đường ribose.","Nhóm phosphate.","Base nitrogen."],1,"DNA chứa đường deoxyribose; RNA mới chứa ribose."],
+["Trong polysaccharide, các đơn phân liên kết với nhau bằng liên kết",["Phosphodiester.","Glycosidic.","Hydrogen.","Peptide."],1,"Các đơn vị đường nối nhau bằng liên kết glycosidic."],
+["Protein không có chức năng nào sau đây?",["Lưu trữ và truyền đạt thông tin di truyền.","Cấu tạo chất nguyên sinh, bào quan và màng tế bào.","Cấu tạo enzyme, hormone và kháng thể.","Vận chuyển chất, co cơ và thu nhận thông tin."],0,"Lưu trữ và truyền đạt thông tin di truyền chủ yếu là vai trò của nucleic acid."],
+["Trong DNA mạch kép, liên kết giữa hai mạch đơn là",["Phosphodiester.","Glycosidic.","Hydrogen.","Peptide."],2,"Các base bổ sung giữa hai mạch liên kết với nhau bằng liên kết hydrogen."],
+["Loại đường nào còn gọi là đường mạch nha?",["Lactose.","Maltose.","Glucose.","Fructose."],1,"Maltose còn được gọi là đường mạch nha."],
+["DNA ở sinh vật nhân thực trong nhân tế bào có cấu trúc",["Xoắn kép, dạng vòng.","Xoắn đơn, dạng vòng.","Xoắn kép, dạng không vòng.","Xoắn đơn, dạng không vòng."],2,"DNA trong nhiễm sắc thể nhân thực là phân tử mạch kép, dạng thẳng."],
+["Maltose được cấu tạo gồm",["Nhiều glucose.","1 glucose + 1 fructose.","1 glucose + 1 galactose.","1 glucose + 1 glucose."],3,"Maltose gồm hai đơn vị glucose."],
+["Loại base không phải base đặc trưng của DNA là",["Cytosine (C).","Guanine (G).","Uracil (U).","Adenine (A)."],2,"Uracil có trong RNA; DNA dùng thymine thay cho uracil."],
+["Chất nào sau đây không phải steroid?",["Estrogen.","Testosterone.","Cholesterol.","Phospholipid."],3,"Phospholipid là lipid màng; estrogen, testosterone và cholesterol thuộc nhóm steroid."],
+["Chất nào sau đây hầu như không tan trong nước, kể cả khi đun sôi?",["Glucose.","Tinh bột.","Cellulose.","Saccharose."],2,"Cellulose không tan trong nước; tinh bột không tan trong nước lạnh nhưng có thể trương nở khi đun nóng."],
+["Vì sao mùa lạnh hanh khô người ta bôi sáp/kem chống nứt da?",["Sáp giúp da thoát hơi nước nhanh.","Sáp bổ sung nhiều vitamin cho da.","Sáp giúp dự trữ năng lượng.","Sáp hạn chế thoát hơi nước qua da."],3,"Lớp sáp tạo hàng rào giúp giảm mất nước qua bề mặt da."],
+["Các amino acid khác nhau ở",["Gốc R.","Nhóm carboxyl.","Nhóm phosphate.","Nhóm amino."],0,"Gốc R là phần biến đổi giữa các amino acid."],
+["Phân tử sinh học nào không cấu tạo theo nguyên tắc đa phân?",["Nucleic acid.","Protein.","Lipid.","Carbohydrate."],2,"Lipid không phải polymer tạo từ chuỗi đơn phân lặp lại như protein hay nucleic acid."],
+["Tính đa dạng và đặc thù của protein được quy định bởi",["Số lượng liên kết peptide.","Nhóm amino của các amino acid.","Số lượng, thành phần, trình tự amino acid và cấu trúc không gian.","Số chuỗi polypeptide בלבד."],2,"Đặc tính protein phụ thuộc trình tự amino acid và cách chuỗi gấp cuộn."],
+["Tiêu chí cơ bản để phân loại carbohydrate trong kiến thức phổ thông là",["Số lượng đơn phân trong phân tử.","Độ tan trong nước.","Số loại đơn phân trong phân tử.","Khối lượng phân tử."],0,"Có thể phân loại thành đường đơn, đường đôi và đường đa dựa trên số đơn vị đường."],
+["Saccharose được cấu tạo gồm",["1 glucose + 1 glucose.","Nhiều glucose.","1 glucose + 1 galactose.","1 glucose + 1 fructose."],3,"Saccharose gồm glucose và fructose."],
+["Một phân tử mỡ động vật điển hình được cấu tạo từ",["1 glycerol + 3 acid béo không no.","1 glycerol + 2 acid béo no + 1 nhóm phosphate.","Ancol vòng + acid béo.","1 glycerol + 3 acid béo."],3,"Mỡ trung tính (triglyceride) gồm glycerol liên kết với ba acid béo; các acid béo có thể no hoặc không no."],
+["Loại thực phẩm thường chứa nhiều protein là",["Rau, củ, quả.","Thịt, cá, tôm.","Bánh kẹo.","Nước ngọt."],1,"Thịt, cá và tôm thường là nguồn protein đáng kể."],
+["Đặc tính kị nước nổi bật nhất ở nhóm chất hữu cơ nào?",["Nucleic acid.","Lipid.","Protein.","Carbohydrate."],1,"Phần lớn lipid kị nước hoặc ít tan trong nước."],
+["Ăn quá nhiều thức ăn chứa dầu mỡ có thể làm tăng nguy cơ",["Béo phì.","Phù chân voi.","Còi xương.","Thiếu máu do thiếu sắt."],0,"Năng lượng dư thừa kéo dài có thể góp phần gây thừa cân, béo phì; nguy cơ còn phụ thuộc tổng chế độ ăn và lối sống."],
+["Cấu trúc bậc 1 của protein là",["Cấu trúc không gian ba chiều.","Chuỗi polysaccharide.","Trình tự amino acid trong chuỗi polypeptide.","Chuỗi polynucleotide."],2,"Cấu trúc bậc 1 là trình tự các amino acid trong chuỗi polypeptide."],
+["DNA vùng nhân điển hình ở sinh vật nhân sơ có cấu trúc",["Xoắn đơn, dạng không vòng.","Xoắn kép, dạng không vòng.","Xoắn đơn, dạng vòng.","Xoắn kép, dạng vòng."],3,"DNA nhiễm sắc thể của nhiều sinh vật nhân sơ là mạch kép dạng vòng; có ngoại lệ."],
+["Lactose được cấu tạo gồm",["Nhiều glucose.","1 glucose + 1 galactose.","1 glucose + 1 glucose.","1 glucose + 1 fructose."],1,"Lactose gồm glucose và galactose."],
+["Thành phần nào không có trong cấu trúc cơ bản của phospholipid?",["Glycerol.","Acid béo.","Nhóm phosphate.","Đường."],3,"Phospholipid điển hình có glycerol, hai acid béo và nhóm phosphate kèm đầu phân cực."],
+["Trong chuỗi polypeptide, các amino acid liên kết với nhau bằng liên kết",["Disulfide.","Glycosidic.","Hydrogen.","Peptide."],3,"Liên kết peptide nối các amino acid trong chuỗi polypeptide."],
+["DNA có vai trò",["Mang, bảo quản và truyền đạt thông tin di truyền.","Dự trữ và cung cấp năng lượng trực tiếp cho tế bào.","Cấu tạo nên ribosome.","Trực tiếp thực hiện mọi trao đổi chất."],0,"DNA lưu giữ thông tin di truyền và truyền thông tin đó qua các thế hệ tế bào/sinh vật."],
+["Phân tử phospholipid có tính chất",["Rất háo nước ở mọi phần.","Hoàn toàn ưa nước.","Tan hoàn toàn trong nước.","Lưỡng tính: đầu ưa nước và đuôi kị nước."],3,"Phospholipid có đầu phân cực ưa nước và đuôi acid béo kị nước."]
+];
+// Xáo trộn thứ tự câu hỏi mỗi lần mở trang hoặc bấm "Làm lại từ đầu".
+for (let i = qs.length - 1; i > 0; i--) {
+ const j = Math.floor(Math.random() * (i + 1));
+ [qs[i], qs[j]] = [qs[j], qs[i]];
+}
+
+const letters = ["A","B","C","D"];
+const container = document.getElementById("questions");
+qs.forEach((q,i)=>{
+ const card=document.createElement("article"); card.className="card"; card.id="card"+i;
+ const head=document.createElement("div");head.className="qhead";head.innerHTML=`<strong>Câu ${i+1}</strong> (0,25 điểm)`;
+ const title=document.createElement("p");title.className="question";title.textContent=q[0];
+ card.append(head,title);
+ q[1].forEach((opt,j)=>{
+  const label=document.createElement("label");label.className="option";
+  label.innerHTML=`<input type="radio" name="q${i}" value="${j}"><span><b>${letters[j]}.</b> ${opt}</span>`;
+  card.appendChild(label);
+ });
+ const fb=document.createElement("div");fb.className="feedback";fb.id="fb"+i;card.appendChild(fb);
+ container.appendChild(card);
+});
+const form=document.getElementById("quiz");
+form.addEventListener("change",()=>{
+ const n=qs.filter((_,i)=>form.querySelector(`input[name="q${i}"]:checked`)).length;
+ document.getElementById("answered").textContent=`Đã trả lời: ${n}/40`;
+ document.getElementById("progress").style.width=(n/40*100)+"%";
+});
+let remaining=60*60, finished=false;
+function showTime(){let m=Math.floor(remaining/60),s=remaining%60;document.getElementById("timer").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;}
+const clock=setInterval(()=>{if(finished)return;remaining--;showTime();if(remaining<=0){remaining=0;showTime();grade(true)}},1000);
+function grade(auto=false){
+ if(finished)return;
+ const n=qs.filter((_,i)=>form.querySelector(`input[name="q${i}"]:checked`)).length;
+ if(!auto && n<qs.length && !confirm(`Bạn mới trả lời ${n}/40 câu. Bạn vẫn muốn nộp bài?`))return;
+ finished=true;clearInterval(clock);
+ let correct=0,blank=0;
+ qs.forEach((q,i)=>{
+  const card=document.getElementById("card"+i),picked=form.querySelector(`input[name="q${i}"]:checked`),val=picked?Number(picked.value):-1;
+  card.classList.remove("correct","incorrect");
+  if(val===q[2]){correct++;card.classList.add("correct")}else{card.classList.add("incorrect");if(val<0)blank++}
+  const fb=document.getElementById("fb"+i);
+  fb.textContent=(val===q[2]?"✓ Chính xác. ":"✗ Đáp án đúng: "+letters[q[2]]+". ")+q[3];
+  fb.style.color=val===q[2]?"#16834a":"#b52d2d";
+  card.querySelectorAll("input").forEach(x=>x.disabled=true);
+ });
+ const score=correct*0.25;
+ const result=document.getElementById("result");result.style.display="block";
+ result.innerHTML=`<div class="score">${score.toLocaleString("vi-VN",{minimumFractionDigits:2,maximumFractionDigits:2})}/10 điểm</div><p>Bạn trả lời đúng <b>${correct}/40</b> câu · Sai hoặc chưa trả lời: <b>${40-correct}</b> câu.${auto?" Hết giờ, bài đã được tự động nộp.":""}</p><p>Đáp án và giải thích đã hiện ngay dưới từng câu.</p><div class="actions"><button class="secondary" type="button" onclick="window.print()">In / lưu kết quả PDF</button></div>`;
+ result.scrollIntoView({behavior:"smooth",block:"start"});
+ document.getElementById("submitTop").disabled=true;document.getElementById("submitBottom").disabled=true;
+}
+document.getElementById("submitTop").addEventListener("click",()=>grade(false));
+document.getElementById("submitBottom").addEventListener("click",()=>grade(false));
+document.getElementById("reset").addEventListener("click",()=>{if(confirm("Làm lại bài thi từ đầu?"))location.reload()});
+</script>
+</body>
+</html>
